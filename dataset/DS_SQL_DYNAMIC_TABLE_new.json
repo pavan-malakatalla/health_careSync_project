@@ -1,0 +1,30 @@
+{
+	"name": "DS_SQL_DYNAMIC_TABLE_new",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_AZURE_SQL_RETAIL",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"Sname": {
+				"type": "string"
+			},
+			"Tname": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": {
+				"value": "@dataset().Sname",
+				"type": "Expression"
+			},
+			"table": {
+				"value": "@dataset().Tname",
+				"type": "Expression"
+			}
+		}
+	}
+}
