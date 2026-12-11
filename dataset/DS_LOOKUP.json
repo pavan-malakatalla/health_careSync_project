@@ -1,0 +1,12 @@
+{
+	"name": "DS_LOOKUP",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_AZURE_SQL_RETAIL",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	}
+}
