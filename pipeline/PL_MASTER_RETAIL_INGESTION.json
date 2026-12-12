@@ -61,7 +61,49 @@
 									"referenceName": "PL_INGEST_SINGLE_DATASET",
 									"type": "PipelineReference"
 								},
-								"waitOnCompletion": true
+								"waitOnCompletion": true,
+								"parameters": {
+									"p_config_id": {
+										"value": "@item().config_id",
+										"type": "Expression"
+									},
+									"p_source_type": {
+										"value": "@item().source_type",
+										"type": "Expression"
+									},
+									"p_source_schema": {
+										"value": "@item().source_schema",
+										"type": "Expression"
+									},
+									"p_source_table": {
+										"value": "@item().source_table",
+										"type": "Expression"
+									},
+									"p_target_filesystem": {
+										"value": "@item().target_file_system",
+										"type": "Expression"
+									},
+									"p_target_folder": {
+										"value": "@item().target_folder",
+										"type": "Expression"
+									},
+									"p_load_type": {
+										"value": "@item().load_type",
+										"type": "Expression"
+									},
+									"p_source_file_system": {
+										"value": "@item().source_file_system",
+										"type": "Expression"
+									},
+									"p_source_file_path": {
+										"value": "@item().source_file_path",
+										"type": "Expression"
+									},
+									"p_source_file_name": {
+										"value": "@item().source_file_name",
+										"type": "Expression"
+									}
+								}
 							}
 						}
 					]
