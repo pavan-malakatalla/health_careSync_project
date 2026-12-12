@@ -45,7 +45,26 @@
 						"value": "@activity('Lookup_Config').output.value",
 						"type": "Expression"
 					},
-					"batchCount": 2
+					"isSequential": false,
+					"batchCount": 2,
+					"activities": [
+						{
+							"name": "executr child pipeine",
+							"type": "ExecutePipeline",
+							"dependsOn": [],
+							"policy": {
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"pipeline": {
+									"referenceName": "PL_INGEST_SINGLE_DATASET",
+									"type": "PipelineReference"
+								},
+								"waitOnCompletion": true
+							}
+						}
+					]
 				}
 			}
 		],
