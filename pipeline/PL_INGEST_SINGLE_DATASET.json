@@ -537,7 +537,7 @@
 						},
 						"rows_read": {
 							"value": {
-								"value": "@activity('Copy_SQL_To_Bronze').output.rowsRead",
+								"value": "@if(equals(activity('Copy_SQL_To_Bronze').status, 'Succeeded'), activity('Copy_SQL_To_Bronze').output.rowsRead, 0)",
 								"type": "Expression"
 							},
 							"type": "Int64"
