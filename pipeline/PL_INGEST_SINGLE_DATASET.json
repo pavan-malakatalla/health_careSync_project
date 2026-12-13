@@ -45,7 +45,8 @@
 						"value": "@activity('config_lookup').output.value",
 						"type": "Expression"
 					},
-					"isSequential": true,
+					"isSequential": false,
+					"batchCount": 5,
 					"activities": [
 						{
 							"name": "IF_SQL_SOURCE",
@@ -147,7 +148,14 @@
 									{
 										"name": "Copy_SQL_To_Bronze",
 										"type": "Copy",
-										"dependsOn": [],
+										"dependsOn": [
+											{
+												"activity": "SP_AUDIT_START",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
 										"policy": {
 											"timeout": "0.12:00:00",
 											"retry": 0,
@@ -217,6 +225,56 @@
 												}
 											}
 										]
+									},
+									{
+										"name": "SP_AUDIT_START",
+										"type": "SqlServerStoredProcedure",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"storedProcedureName": "[control].[usp_audit_start]",
+											"storedProcedureParameters": {
+												"config_id": {
+													"value": {
+														"value": "@item().config_id",
+														"type": "Expression"
+													},
+													"type": "Int32"
+												},
+												"pipeline_name": {
+													"value": {
+														"value": "@pipeline().Pipeline",
+														"type": "Expression"
+													},
+													"type": "String"
+												},
+												"pipeline_run_id": {
+													"value": {
+														"value": "@pipeline().RunId",
+														"type": "Expression"
+													},
+													"type": "String"
+												},
+												"source_table": {
+													"value": {
+														"value": "@item().source_table",
+														"type": "Expression"
+													},
+													"type": "String"
+												}
+											}
+										},
+										"linkedServiceName": {
+											"referenceName": "LS_AZURE_SQL_RETAIL",
+											"type": "LinkedServiceReference"
+										}
 									}
 								]
 							}
