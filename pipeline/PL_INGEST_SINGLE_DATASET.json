@@ -57,6 +57,92 @@
 									"value": "@equals(item().source_type,'SQL')",
 									"type": "Expression"
 								},
+								"ifFalseActivities": [
+									{
+										"name": "Copy_CSV_To_Bronze",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "DelimitedTextSource",
+												"storeSettings": {
+													"type": "AzureBlobFSReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "DelimitedTextReadSettings"
+												}
+											},
+											"sink": {
+												"type": "ParquetSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "ParquetWriteSettings"
+												}
+											},
+											"enableStaging": false,
+											"translator": {
+												"type": "TabularTranslator",
+												"typeConversion": true,
+												"typeConversionSettings": {
+													"allowDataTruncation": true,
+													"treatBooleanAsNumber": false
+												}
+											}
+										},
+										"inputs": [
+											{
+												"referenceName": "DS_ADLS_DYNAMIC_CSV",
+												"type": "DatasetReference",
+												"parameters": {
+													"FileSystem": {
+														"value": "@item().source_file_system",
+														"type": "Expression"
+													},
+													"FolderPath": {
+														"value": "@item().source_file_path",
+														"type": "Expression"
+													},
+													"FileName": {
+														"value": "@item().source_file_name",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "DS_ADLS_DYNAMIC_PARQUET",
+												"type": "DatasetReference",
+												"parameters": {
+													"FileSystem": {
+														"value": "@item().target_file_system",
+														"type": "Expression"
+													},
+													"FolderPath": {
+														"value": "@concat(item().target_folder,'/load_date=',formatDateTime(utcNow(),'yyyy-MM-dd'))",
+														"type": "Expression"
+													},
+													"FileName": {
+														"value": "@concat(item().source_file_name,'.',pipeline().RunId,'.parquet')",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								],
 								"ifTrueActivities": [
 									{
 										"name": "Copy_SQL_To_Bronze",
