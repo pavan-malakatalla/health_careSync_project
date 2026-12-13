@@ -439,6 +439,18 @@
 											"referenceName": "LS_AZURE_SQL_RETAIL",
 											"type": "LinkedServiceReference"
 										}
+									},
+									{
+										"name": "If_incremental_copy1",
+										"type": "IfCondition",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"expression": {
+												"value": "@equals(item().load_type,'INCREMENTAL')",
+												"type": "Expression"
+											}
+										}
 									}
 								]
 							}
@@ -491,6 +503,121 @@
 							"linkedServiceName": {
 								"referenceName": "LS_AZURE_SQL_RETAIL",
 								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "If_incremental",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"ifTrueActivities": [
+									{
+										"name": "Lookup_New_Watermark",
+										"type": "Lookup",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "AzureSqlSource",
+												"sqlReaderQuery": "SELECT\n    MAX(modified_date) AS new_watermark_value\nFROM dbo.orders;",
+												"queryTimeout": "02:00:00",
+												"partitionOption": "None"
+											},
+											"dataset": {
+												"referenceName": "dsWatermarkValue",
+												"type": "DatasetReference"
+											}
+										}
+									},
+									{
+										"name": "Lookup_Old_Watermark",
+										"type": "Lookup",
+										"dependsOn": [
+											{
+												"activity": "Lookup_New_Watermark",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "AzureSqlSource",
+												"sqlReaderQuery": "SELECT\n    last_watermark_value\nFROM control.watermark\nWHERE config_id = 2;",
+												"queryTimeout": "02:00:00",
+												"partitionOption": "None"
+											},
+											"dataset": {
+												"referenceName": "dsWatermarkValue",
+												"type": "DatasetReference"
+											}
+										}
+									},
+									{
+										"name": "Copy_SQL_INCREMENTAL",
+										"type": "Copy",
+										"dependsOn": [
+											{
+												"activity": "Lookup_Old_Watermark",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"policy": {
+											"timeout": "0.12:00:00",
+											"retry": 0,
+											"retryIntervalInSeconds": 30,
+											"secureOutput": false,
+											"secureInput": false
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "AzureSqlSource",
+												"sqlReaderQuery": {
+													"value": "@concat(\n    'SELECT * FROM ',\n    item().source_schema,\n    '.',\n    item().source_table,\n    ' WHERE ',\n    item().watermark_column,\n    ' > ''',\n    activity('Lookup_Old_Watermark').output.firstRow.last_watermark_value,\n    ''' AND ',\n    item().watermark_column,\n    ' <= ''',\n    activity('Lookup_New_Watermark').output.firstRow.new_watermark_value,\n    ''''\n)",
+													"type": "Expression"
+												},
+												"queryTimeout": "02:00:00",
+												"partitionOption": "None"
+											},
+											"enableStaging": false
+										},
+										"inputs": [
+											{
+												"referenceName": "DS_SQL_DYNAMIC_TABLE_new",
+												"type": "DatasetReference",
+												"parameters": {
+													"Sname": {
+														"value": "@item().source_schema",
+														"type": "Expression"
+													},
+													"Tname": {
+														"value": "@item().source_table",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									}
+								]
 							}
 						}
 					]

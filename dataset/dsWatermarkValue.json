@@ -1,0 +1,16 @@
+{
+	"name": "dsWatermarkValue",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "LS_AZURE_SQL_RETAIL",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [],
+		"typeProperties": {
+			"schema": "control",
+			"table": "watermark"
+		}
+	}
+}
